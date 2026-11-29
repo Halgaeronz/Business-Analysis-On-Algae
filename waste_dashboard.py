@@ -2,6 +2,7 @@ import streamlit as st
 import pandas as pd
 import matplotlib.pyplot as plt
 
+st.image("misplaced_cover.jpg", use_container_width=True)
 st.set_page_config(page_title="Misplaced Wealth - For Policymakers", layout="wide")
 st.title("💰 MISPLACED WEALTH - Waste-to-Wealth For Policymakers")
 st.markdown("### By **OLUYOMI ABAYOMI E. O.**")
