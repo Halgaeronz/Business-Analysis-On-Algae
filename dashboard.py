@@ -2,86 +2,98 @@ import streamlit as st
 import pandas as pd
 import matplotlib.pyplot as plt
 
-PRODUCTS = {
-    "raw": {"name": "Raw Algae", "market": "Fish farms", "price_per_kg": 1500, "processing_cost_per_kg": 500},
-    "fish_feed": {"name": "Fish Feed", "market": "Fish farmers", "price_per_kg": 3500, "processing_cost_per_kg": 1200},
-    "fertilizer": {"name": "Bio Fertilizer", "market": "Crop farmers", "price_per_kg": 4500, "processing_cost_per_kg": 1500},
-    "spirulina": {"name": "Spirulina Powder", "market": "Health shops", "price_per_kg": 25000, "processing_cost_per_kg": 8000},
-    "cosmetics": {"name": "Cosmetics / Skincare", "market": "Beauty brands", "price_per_kg": 18000, "processing_cost_per_kg": 6000},
-    "biofuel": {"name": "Biofuel", "market": "Energy", "price_per_kg": 2500, "processing_cost_per_kg": 1800},
-}
+st.set_page_config(page_title="Algae Business - Nigeria", layout="wide")
+st.title("🌿 Algae Business Analysis - Nigeria")
+st.markdown("### By **OLUYOMI ABAYOMI E. O.**")
+st.markdown("**Data, Web3, Audio - Analyst | Business Acumen and Actuary Insight**")
+st.write("Author of *The Sound Is Live* | github.com/Halgaeronz")
 
-def profit_calculator(yield_kg, monthly_cost, price, processing):
-    revenue = yield_kg * price
-    cost = monthly_cost + yield_kg * processing
+page = st.sidebar.radio("Go to:", ["📊 Dashboard", "📄 Business Plan"])
+
+# --- DATA ---
+products = pd.DataFrame({
+    "Product": ["Spirulina Powder", "Fish Feed", "Biofertilizer", "Omega-3 Oil", "Cosmetics", "Biofuel"],
+    "Price (₦/kg)": [25000, 12000, 8000, 45000, 30000, 2500],
+    "Processing (₦/kg)": [8000, 4000, 2000, 15000, 10000, 1800],
+    "Demand": ["High", "Very High", "High", "Medium", "Medium", "Low"]
+})
+products["Profit/kg"] = products["Price (₦/kg)"] - products["Processing (₦/kg)"]
+
+if page == "📊 Dashboard":
+    st.subheader("📊 All Products Comparison")
+    st.dataframe(products, use_container_width=True)
+
+    fig, ax = plt.subplots()
+    ax.bar(products["Product"], products["Profit/kg"], color="green")
+    plt.xticks(rotation=20, ha="right")
+    ax.set_ylabel("Profit per kg (₦)")
+    st.pyplot(fig)
+
+    st.subheader("💰 Product Profit Calculator")
+    choice = st.selectbox("Choose Product", products["Product"])
+    row = products[products["Product"] == choice].iloc[0]
+    yield_kg = st.slider("Monthly Yield (kg)", 10, 1000, 100)
+    farm_cost = st.slider("Monthly Farm Cost (₦)", 10000, 500000, 50000)
+    revenue = yield_kg * row["Price (₦/kg)"]
+    cost = farm_cost + yield_kg * row["Processing (₦/kg)"]
     profit = revenue - cost
     margin = (profit / revenue * 100) if revenue else 0
-    return revenue, profit, margin
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Revenue", f"₦{revenue:,.0f}")
+    c2.metric("Profit", f"₦{profit:,.0f}")
+    c3.metric("Margin", f"{margin:.1f}%")
 
-def future_prediction(profit, growth=20, years=3):
-    out = []
-    p = profit
-    for y in range(1, years+1):
-        p = p * (1 + growth/100)
-        out.append((y, p, p*12))
-    return out
+    st.subheader("🔮 Future Prediction")
+    growth = st.slider("Yearly Growth %", 0, 100, 20)
+    for y in [1,2,3]:
+        future = profit * ((1 + growth/100) ** y)
+        st.write(f"Year {y}: ₦{future:,.0f} profit / month if growth {growth}%")
 
-df = pd.DataFrame({
-    "day": [0,2,4,6,8,10,12,14],
-    "biomass_g_per_L": [0.2,0.5,0.9,1.4,2.0,2.7,3.3,3.8]
-})
-initial = df['biomass_g_per_L'].iloc[0]
-final = df['biomass_g_per_L'].iloc[-1]
-days = df['day'].iloc[-1]
-growth_rate = (final-initial)/days
+else:
+    # BUSINESS PLAN PAGE
+    st.header("📄 BUSINESS PLAN: Spirulina & Algae Wealth - Lagos, Nigeria")
+    st.write("**Vision:** Turn algae - the green on pond walls that farmers wash away - into Nigeria's highest-profit health food and fish feed business.")
 
-st.set_page_config(page_title="Algae Business Dashboard", layout="wide")
-st.title("🌿 Algae Business Analysis - Nigeria")
-st.markdown("### By **OLUYOMI ABAYOMI E. O. (Hz)**")
-st.write("Lead Audio Systems Engineer | Quantitative Data Analyst | Author of *The Sound Is Live* | github.com/Halgaeronz")
-st.write("Growth, Products, Profit, Margin, Farming vs Commercializing & Future")
+    st.subheader("1. The Problem")
+    st.write("- Fish farmers pay high price for imported feed. Price spikes in lockdown proved it.")
+    st.write("- Spirulina farmers wash algae away, losing free protein.")
+    st.write("- Nigeria imports what it can grow in Lagos ponds.")
 
-col1, col2, col3, col4 = st.columns(4)
-col1.metric("Initial Biomass", f"{initial} g/L")
-col2.metric("Final Biomass", f"{final} g/L")
-col3.metric("Days", f"{days}")
-col4.metric("Growth Rate", f"{growth_rate:.3f} g/L/day")
+    st.subheader("2. The Solution")
+    st.write("- Grow Spirulina in 18ft x 12ft ponds (same size as your 5 catfish ponds).")
+    st.write("- Product 1: Spirulina Powder - ₦25,000/kg, Profit ₦17,000/kg (BEST).")
+    st.write("- Product 2: Fish Feed (Algae-based) - ₦12,000/kg, Very High Demand.")
+    st.write("- Product 3: Biofertilizer - for farmers, cheap to make.")
 
-st.subheader("📈 Algae Growth Over Time")
-fig, ax = plt.subplots()
-ax.plot(df['day'], df['biomass_g_per_L'], marker='o', color='green', linewidth=2)
-ax.set_xlabel("Day")
-ax.set_ylabel("Biomass (g/L)")
-ax.set_title("Algae Growth Curve")
-ax.grid(True)
-st.pyplot(fig)
+    st.subheader("3. Why It Wins - Your Proof")
+    st.dataframe(products, use_container_width=True)
+    st.success("At 800kg Spirulina: Revenue ₦20,000,000, Profit ₦13,550,000/month, Margin 67.8%. Biofuel at same 800kg makes almost nothing. Data proves Spirulina > Biofuel.")
 
-st.subheader("🌾 Farming vs Commercializing")
-st.write("**Farming =** Grow and sell raw algae. Low cost, low profit. **Commercializing =** Process into products. Higher cost, much higher profit.")
-st.info("Winner for Nigeria: Start with Farming + Fish Feed, then upgrade to Spirulina & Fertilizer.")
+    st.subheader("4. Business Model")
+    st.write("- **Phase 1 (Month 1-3):** Pilot - 1 Pond, 100kg/month. Test market in Lagos.")
+    st.write("- **Phase 2 (Month 4-6):** Scale - 5 Ponds, 500kg/month. Supply fish farms + health shops.")
+    st.write("- **Phase 3 (Month 7-12):** Factory - 800kg+/month. Add Omega-3 & Cosmetics.")
+    st.write("- **Revenue:** Direct sales + B2B to feed mills + Online (Selar).")
+    st.write("- **Raw Material Advantage (Misplaced Wealth Rule):** Algae grows on sunlight + wastewater nutrients = near-zero cost.")
 
-st.subheader("💰 Product Profit Calculator")
-product_key = st.selectbox("Choose Product", list(PRODUCTS.keys()), format_func=lambda x: PRODUCTS[x]['name'])
-p = PRODUCTS[product_key]
-st.write(f"**Market:** {p['market']} | **Price:** ₦{p['price_per_kg']:,} /kg | **Processing:** ₦{p['processing_cost_per_kg']:,} /kg")
-monthly_yield = st.slider("Monthly Yield (kg)", 10, 1000, 100)
-monthly_cost = st.slider("Monthly Farm Cost (₦)", 10000, 500000, 50000)
-revenue, profit, margin = profit_calculator(monthly_yield, monthly_cost, p['price_per_kg'], p['processing_cost_per_kg'])
-c1, c2, c3 = st.columns(3)
-c1.metric("Revenue", f"₦{revenue:,.0f}")
-c2.metric("Profit", f"₦{profit:,.0f}")
-c3.metric("Margin", f"{margin:.1f}%")
+    st.subheader("5. Money Needed To Start")
+    start_cost = st.slider("Your Starting Budget (₦)", 100000, 5000000, 500000)
+    ponds = st.slider("How Many Ponds?", 1, 10, 2)
+    cost_per_pond = 150000
+    total_start = ponds * cost_per_pond
+    st.write(f"Cost for {ponds} ponds @ ₦150,000 each = **₦{total_start:,.0f}**")
+    if start_cost >= total_start:
+        st.success(f"Your budget ₦{start_cost:,.0f} covers it! Remaining ₦{start_cost - total_start:,.0f} for drying + packaging.")
+    else:
+        st.warning(f"You need ₦{total_start - start_cost:,.0f} more. Start with 1 pond first.")
 
-st.subheader("📊 All Products Comparison")
-rows = []
-for k, v in PRODUCTS.items():
-    rev, prof, mar = profit_calculator(100, 50000, v['price_per_kg'], v['processing_cost_per_kg'])
-    rows.append({"Product": v['name'], "Price/kg": v['price_per_kg'], "Profit (100kg)": prof, "Margin %": round(mar,1)})
-st.dataframe(pd.DataFrame(rows), use_container_width=True)
+    st.subheader("6. 3-Year Forecast")
+    monthly_profit = st.number_input("Enter Your Monthly Profit From Calculator (₦)", value=1355000)
+    for y in [1,2,3]:
+        st.write(f"Year {y}: ₦{monthly_profit * 12 * y:,.0f} total profit if you keep same monthly profit (no growth).")
 
-st.subheader("🔮 Future Prediction (3 Years)")
-growth = st.slider("Yearly Growth %", 5, 50, 20)
-future = future_prediction(profit, growth, 3)
-for year, m_profit, y_profit in future:
-    st.write(f"Year {year}: ₦{m_profit:,.0f} /month → ₦{y_profit:,.0f} /year")
-st.success("Conclusion: Algae is profitable in Nigeria if you process it, not just grow it. Best start: Fish Feed + Fertilizer. Best scale-up: Spirulina.")
+    st.subheader("7. The Ask")
+    st.write("- For Investor: We need ₦750,000 for 5 ponds + dryer. Payback in < 3 months at 100kg/month Spirulina.")
+    st.write("- For Government / Policymaker: Support algae hubs, not just waste disposal. This is Asset Recovery.")
+    st.info("Founder: OLUYOMI ABAYOMI E. O. | Data, Web3, Audio - Analyst | Author of The Sound Is Live & Misplaced Wealth | github.com/Halgaeronz")
+    st.write("© 2026 Oluyomi Abayomi")
