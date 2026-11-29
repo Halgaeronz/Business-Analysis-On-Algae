@@ -2,13 +2,14 @@ import streamlit as st
 import pandas as pd
 import matplotlib.pyplot as plt
 
-st.image("misplaced_cover.jpg", use_container_width=True)
 st.set_page_config(page_title="Misplaced Wealth - For Policymakers", layout="wide")
-st.title("💰 MISPLACED WEALTH - Waste-to-Wealth For Policymakers")
+
+st.image("misplaced_cover.jpg", use_container_width=True)
+
+st.title("MISPLACED WEALTH - Waste-to-Wealth For Policymakers")
 st.markdown("### By **OLUYOMI ABAYOMI E. O.**")
 st.markdown("**Data, Web3, Audio - Analyst | Business Acumen and Actuary Insight**")
-st.write("Author of *Misplaced Wealth: The $10 Trillion The World Throws Away* | Follow The Money, Not The Smoke")
-
+st.write("Author of *Misplaced Wealth: The $10 Trillion The World Throws Away*")
 page = st.sidebar.radio("Go to:", ["📊 Dashboard", "📄 Business Plan For Government"])
 
 if page == "📊 Dashboard":
