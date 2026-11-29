@@ -2,7 +2,6 @@ import streamlit as st
 import pandas as pd
 import matplotlib.pyplot as plt
 
-# --- DATA INLINE (no import needed) ---
 PRODUCTS = {
     "raw": {"name": "Raw Algae", "market": "Fish farms", "price_per_kg": 1500, "processing_cost_per_kg": 500},
     "fish_feed": {"name": "Fish Feed", "market": "Fish farmers", "price_per_kg": 3500, "processing_cost_per_kg": 1200},
@@ -27,7 +26,6 @@ def future_prediction(profit, growth=20, years=3):
         out.append((y, p, p*12))
     return out
 
-# Growth data
 df = pd.DataFrame({
     "day": [0,2,4,6,8,10,12,14],
     "biomass_g_per_L": [0.2,0.5,0.9,1.4,2.0,2.7,3.3,3.8]
