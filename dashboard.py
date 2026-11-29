@@ -37,6 +37,8 @@ growth_rate = (final-initial)/days
 
 st.set_page_config(page_title="Algae Business Dashboard", layout="wide")
 st.title("🌿 Algae Business Analysis - Nigeria")
+st.markdown("### By **OLUYOMI ABAYOMI E. O. (Hz)**")
+st.write("Lead Audio Systems Engineer | Quantitative Data Analyst | Author of *The Sound Is Live* | github.com/Halgaeronz")
 st.write("Growth, Products, Profit, Margin, Farming vs Commercializing & Future")
 
 col1, col2, col3, col4 = st.columns(4)
