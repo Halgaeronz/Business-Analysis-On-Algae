@@ -3,6 +3,37 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 st.set_page_config(page_title="Algae Business - Nigeria", layout="wide")
+
+# ==========================================
+# SELAR ACCESS GATE (APP-1: APRIL 10 RULE)
+# ==========================================
+APP_ID = "app-1"
+SELAR_PRODUCT_URL = "https://selar.com"  # Replace with your exact Selar product link
+
+if "authenticated_app1" not in st.session_state:
+    st.session_state.authenticated_app1 = False
+
+if not st.session_state.authenticated_app1:
+    st.title("🔒 Algae Business Analysis - Nigeria")
+    st.markdown("### By **OLUYOMI ABAYOMI E. O.**")
+    st.info("This interactive dashboard and full Spirulina business plan require a Selar access password.")
+
+    user_pass = st.text_input("Enter your Selar Access Password:", type="password").strip()
+
+    if st.button("Unlock App"):
+        valid_passwords = st.secrets.get("passwords", {}).get(APP_ID, [])
+        if user_pass and user_pass in valid_passwords:
+            st.session_state.authenticated_app1 = True
+            st.rerun()
+        else:
+            st.error("Invalid password for this app. Please check your Selar receipt or purchase access below.")
+
+    st.markdown(f"👉 **[Purchase Access on Selar]({SELAR_PRODUCT_URL})**")
+    st.stop()
+
+# ==========================================
+# MAIN APP CONTENT (UNLOCKED)
+# ==========================================
 st.title("🌿 Algae Business Analysis - Nigeria")
 st.markdown("### By **OLUYOMI ABAYOMI E. O.**")
 st.markdown("**Data, Web3, Audio - Analyst | Business Acumen and Actuary Insight**")
